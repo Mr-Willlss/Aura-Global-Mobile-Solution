@@ -42,7 +42,7 @@ import {
   PLAN_DAILY_TASK_REWARD_NGN,
 } from './lib/rules';
 import type { AppRoute } from './lib/rules';
-import { apiUrl, getAppOriginWithBase, stripBasePath, withBasePath } from './lib/runtimeUrls';
+import { apiUrl, getAppOriginWithBase, readApiJson, stripBasePath, withBasePath } from './lib/runtimeUrls';
 import { MAX_DAILY_VIDEOS } from './lib/lessonCurriculum';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -384,20 +384,25 @@ export default function App() {
       apiUrl(`/api/paystack/verify/${encodeURIComponent(paystackRef)}?${verifyQuery.toString()}`),
     )
       .then(async (res) => {
-        const data = (await res.json()) as {
+        const parsed = await readApiJson<{
           verified?: boolean;
           reference?: string;
           planId?: AuraPlan['id'];
           amountNgn?: number;
           error?: string;
-        };
+        }>(res);
+        const data = parsed.data;
         if (
           !res.ok ||
-          !data.verified ||
+          !data?.verified ||
           !data.planId ||
           (data.reference && data.reference !== paystackRef)
         ) {
-          setToast(data.error || 'We could not verify your payment reference yet.');
+          setToast(
+            data?.error ||
+              parsed.error ||
+              'We could not verify your payment reference yet.',
+          );
           return;
         }
         const plan = AURA_PLANS.find((p) => p.id === data.planId);
@@ -578,16 +583,18 @@ export default function App() {
         }),
       });
 
-      const data = (await response.json()) as {
+      const parsed = await readApiJson<{
         authorizationUrl?: string;
         error?: string;
-      };
+      }>(response);
+      const data = parsed.data;
 
-      if (!response.ok || !data.authorizationUrl) {
+      if (!response.ok || !data?.authorizationUrl) {
         return {
           ok: false,
           message:
-            data.error ||
+            data?.error ||
+            parsed.error ||
             'Online checkout is not ready yet. Please try again once payments are configured.',
         };
       }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Loader2, Send } from 'lucide-react';
-import { apiUrl } from '../lib/runtimeUrls';
+import { apiUrl, readApiJson } from '../lib/runtimeUrls';
 
 interface PolicyReviewDrawerProps {
   defaultTopic?: string;
@@ -35,11 +35,10 @@ export function PolicyReviewPanel({ defaultTopic = 'general' }: PolicyReviewDraw
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: trimmed, topic: defaultTopic }),
       });
-      const data = (await response.json().catch(() => ({}))) as {
-        answer?: string;
-      };
+      const parsed = await readApiJson<{ answer?: string }>(response);
+      const data = parsed.data;
 
-      if (!response.ok || !data.answer) {
+      if (!response.ok || !data?.answer) {
         setError('Answers are temporarily unavailable. Please browse the FAQs above.');
         return;
       }

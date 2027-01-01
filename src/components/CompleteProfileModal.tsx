@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Loader2, ShieldCheck, X } from 'lucide-react';
 import type { PayoutAccountDetails } from '../lib/authStore';
 import { extractReferralCode } from '../lib/rules';
-import { apiUrl } from '../lib/runtimeUrls';
+import { apiUrl, readApiJson } from '../lib/runtimeUrls';
 
 interface BankOption {
   name: string;
@@ -62,9 +62,9 @@ export function CompleteProfileModal({
     fetch(apiUrl('/api/paystack/banks'))
       .then(async (res) => {
         if (!res.ok) return;
-        const data = (await res.json()) as { banks?: BankOption[] };
-        if (!cancelled && Array.isArray(data.banks) && data.banks.length > 0) {
-          setBanks(data.banks);
+        const parsed = await readApiJson<{ banks?: BankOption[] }>(res);
+        if (!cancelled && Array.isArray(parsed.data?.banks) && parsed.data.banks.length > 0) {
+          setBanks(parsed.data.banks);
         }
       })
       .catch(() => {
@@ -134,22 +134,26 @@ export function CompleteProfileModal({
         `/api/paystack/resolve-account?account_number=${encodeURIComponent(accountNumber)}&bank_code=${encodeURIComponent(selectedBankCode)}`,
       );
       const res = await fetch(url);
-      const data = (await res.json()) as {
+      const parsed = await readApiJson<{
         verified?: boolean;
         accountName?: string;
         accountNumber?: string;
         error?: string;
-      };
+      }>(res);
+      const data = parsed.data;
 
-      if (!res.ok || !data.verified || !data.accountName) {
+      if (!res.ok || !data?.verified || !data.accountName) {
         setIsVerified(false);
         setAllowManualEntry(true);
         setVerifiedBankName(selectedBank.name);
         setVerifyNotice({
           type: 'error',
           text:
-            data.error ||
-            'Could not verify automatically right now. You can enter your exact account name below and save.',
+            data?.error ||
+            (parsed.isStaticHostError
+              ? 'Automatic account verification requires the live app backend. You can enter your exact account name below and save.'
+              : parsed.error ||
+                'Could not verify automatically right now. You can enter your exact account name below and save.'),
         });
         return;
       }

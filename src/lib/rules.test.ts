@@ -696,4 +696,32 @@ test('runtimeUrls handles root and subpath deployments plus optional external AP
   assert.equal(resolveApiUrl('/api/paystack/banks', 'javascript:alert(1)'), '/api/paystack/banks');
 });
 
+test('readApiJson safely handles valid JSON, static-host 405 HTML, and empty responses', async () => {
+  const { readApiJson } = await import('./runtimeUrls');
+
+  const okRes = new Response(JSON.stringify({ authorizationUrl: 'https://checkout.paystack.com/test' }), {
+    status: 200,
+    headers: { 'content-type': 'application/json; charset=utf-8' },
+  });
+  const okParsed = await readApiJson<{ authorizationUrl: string }>(okRes);
+  assert.equal(okParsed.isStaticHostError, false);
+  assert.equal(okParsed.data?.authorizationUrl, 'https://checkout.paystack.com/test');
+
+  const ghPages405 = new Response('<html><head><title>405 Not Allowed</title></head><body>405</body></html>', {
+    status: 405,
+    headers: { 'content-type': 'text/html' },
+  });
+  const parsed405 = await readApiJson<{ authorizationUrl?: string }>(ghPages405);
+  assert.equal(parsed405.data, null);
+  assert.equal(parsed405.isStaticHostError, true);
+  assert.match(parsed405.error || '', /GitHub Pages/i);
+
+  const empty500 = new Response('', { status: 500 });
+  const parsed500 = await readApiJson<{ error?: string }>(empty500);
+  assert.equal(parsed500.data, null);
+  assert.equal(parsed500.isStaticHostError, false);
+  assert.ok(parsed500.error);
+});
+
+
 

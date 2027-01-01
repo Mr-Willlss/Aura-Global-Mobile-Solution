@@ -74,3 +74,59 @@ export function getAppOriginWithBase(): string {
   const base = getBasePath();
   return base === '/' ? window.location.origin : `${window.location.origin}${base.slice(0, -1)}`;
 }
+
+export interface SafeApiJsonResult<T> {
+  data: T | null;
+  isStaticHostError: boolean;
+  error: string | null;
+}
+
+/**
+ * Safely parses JSON from an API response. Prevents crashes like
+ * `Unexpected token '<'` when a static host (e.g. GitHub Pages) returns an HTML 405/404 page.
+ */
+export async function readApiJson<T>(response: Response): Promise<SafeApiJsonResult<T>> {
+  const contentType = response.headers.get('content-type') || '';
+  const raw = await response.text().catch(() => '');
+  const trimmed = raw.trim();
+
+  if (trimmed) {
+    const looksLikeJson =
+      contentType.toLowerCase().includes('application/json') ||
+      trimmed.startsWith('{') ||
+      trimmed.startsWith('[');
+    if (looksLikeJson) {
+      try {
+        return {
+          data: JSON.parse(trimmed) as T,
+          isStaticHostError: false,
+          error: null,
+        };
+      } catch {
+        // Fall through to non-JSON error handling
+      }
+    }
+  }
+
+  const looksLikeHtml =
+    contentType.toLowerCase().includes('text/html') ||
+    /^<!doctype html|^<html/i.test(trimmed);
+
+  if (response.status === 405 || (looksLikeHtml && response.status >= 400)) {
+    return {
+      data: null,
+      isStaticHostError: true,
+      error:
+        'Online payments cannot run on a static host like GitHub Pages. Please open the live app URL or connect your hosted backend API.',
+    };
+  }
+
+  return {
+    data: null,
+    isStaticHostError: false,
+    error: response.ok
+      ? 'Unexpected response from the payment service. Please try again.'
+      : 'Unable to reach the payment service right now. Please try again shortly.',
+  };
+}
+
