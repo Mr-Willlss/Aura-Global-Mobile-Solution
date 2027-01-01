@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: process.env.GITHUB_PAGES === 'true' ? '/Aura-Global-Mobile-Solution/' : '/',
     plugins: [
       react(),
       tailwindcss(),
@@ -48,3 +49,4 @@ export default defineConfig(() => {
     },
   };
 });
+
