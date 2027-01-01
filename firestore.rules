@@ -1,0 +1,496 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'samiduvimo@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidPaystackRef(ref) {
+      return ref is string && ref.matches('^aura_(basic|plus|premium|growth|elite)_[0-9]{10,16}_[a-f0-9]{12,24}$');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'phone', 'country', 'selectedPlanId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'fullName',
+          'phone',
+          'country',
+          'selectedPlanId',
+          'bankName',
+          'bankCode',
+          'accountNumber',
+          'accountName',
+          'payoutVerified',
+          'referredByCode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.phone is string && data.phone.size() <= 32
+        && data.country is string && data.country.size() <= 64
+        && data.selectedPlanId is string
+        && data.selectedPlanId in ['', 'basic', 'plus', 'premium', 'growth', 'elite']
+        && data.get('bankName', '') is string && data.get('bankName', '').size() <= 80
+        && data.get('bankCode', '') is string && data.get('bankCode', '').size() <= 12
+        && data.get('accountNumber', '') is string
+        && (data.get('accountNumber', '') == '' || data.get('accountNumber', '').matches('^[0-9]{10}$'))
+        && data.get('accountName', '') is string && data.get('accountName', '').size() <= 100
+        && data.get('payoutVerified', false) is bool
+        && data.get('referredByCode', '') is string && data.get('referredByCode', '').size() <= 24
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTaskCompletion(data, userId) {
+      return data.keys().hasAll(['ownerId', 'watDate', 'slotId', 'completionType', 'cashCreditNgn', 'completedAt'])
+        && data.keys().hasOnly(['ownerId', 'watDate', 'slotId', 'completionType', 'cashCreditNgn', 'completedAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.watDate is string && data.watDate.size() == 10 && data.watDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.slotId is int && data.slotId >= 1 && data.slotId <= 5
+        && data.completionType == 'educational_quiz'
+        && data.cashCreditNgn == 0
+        && data.completedAt is timestamp;
+    }
+
+    function isValidMemberState(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'activePlanId',
+          'paidReference',
+          'availableBalanceNgn',
+          'pendingWithdrawalNgn',
+          'taskEarningsNgn',
+          'wheelEarningsNgn',
+          'spinsRemaining',
+          'qualifiedReferrals',
+          'isReferredOnPlan',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'activePlanId',
+          'paidReference',
+          'availableBalanceNgn',
+          'pendingWithdrawalNgn',
+          'taskEarningsNgn',
+          'wheelEarningsNgn',
+          'spinsRemaining',
+          'qualifiedReferrals',
+          'isReferredOnPlan',
+          'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.activePlanId is string
+        && data.activePlanId in ['', 'basic', 'plus', 'premium', 'growth', 'elite']
+        && data.paidReference is string && data.paidReference.size() <= 100
+        && data.availableBalanceNgn is number && data.availableBalanceNgn >= 0 && data.availableBalanceNgn <= 5000000
+        && data.pendingWithdrawalNgn is number && data.pendingWithdrawalNgn >= 0 && data.pendingWithdrawalNgn <= 5000000
+        && data.taskEarningsNgn is number && data.taskEarningsNgn >= 0 && data.taskEarningsNgn <= 5000000
+        && data.wheelEarningsNgn is number && data.wheelEarningsNgn >= 0 && data.wheelEarningsNgn <= 5000000
+        && data.spinsRemaining is int && data.spinsRemaining >= 0 && data.spinsRemaining <= 100
+        && data.qualifiedReferrals is int && data.qualifiedReferrals >= 0 && data.qualifiedReferrals <= 10000
+        && data.isReferredOnPlan is bool
+        && data.updatedAt is timestamp;
+    }
+
+    // Tight bounds on initial memberState creation so no new member can inject fake balances or plans.
+    function isSafeInitialMemberState(data) {
+      return data.availableBalanceNgn == 0
+        && data.pendingWithdrawalNgn == 0
+        && data.taskEarningsNgn == 0
+        && data.wheelEarningsNgn == 0
+        && data.qualifiedReferrals == 0
+        && (
+          (isAdmin() && data.activePlanId == 'premium' && data.paidReference == 'admin_premium_line' && data.spinsRemaining <= 1) ||
+          (data.activePlanId == '' && data.paidReference == '' && data.spinsRemaining == 0) ||
+          (data.activePlanId in ['basic', 'plus', 'premium', 'growth', 'elite'] && isValidPaystackRef(data.paidReference) && data.spinsRemaining <= 1)
+        );
+    }
+
+    // Prevents non-admin owners from fabricating fake references, jumping balances, or erasing pending withdrawals.
+    function isSafeOwnerMemberStateUpdate(next, prev) {
+      return (
+          next.paidReference == prev.paidReference ||
+          isValidPaystackRef(next.paidReference)
+        )
+        && (
+          next.activePlanId == '' ||
+          next.activePlanId == prev.activePlanId ||
+          isValidPaystackRef(next.paidReference)
+        )
+        && next.paidReference != 'admin_premium_line'
+        && (next.taskEarningsNgn - prev.taskEarningsNgn) >= 0
+        && (next.taskEarningsNgn - prev.taskEarningsNgn) <= 5000
+        && (next.wheelEarningsNgn - prev.wheelEarningsNgn) >= 0
+        && (next.wheelEarningsNgn - prev.wheelEarningsNgn) <= 250000
+        && (next.availableBalanceNgn - prev.availableBalanceNgn) <= 250000
+        && (next.spinsRemaining - prev.spinsRemaining) <= 1
+        && (next.qualifiedReferrals - prev.qualifiedReferrals) >= 0
+        && (next.qualifiedReferrals - prev.qualifiedReferrals) <= 1
+        && next.pendingWithdrawalNgn >= prev.pendingWithdrawalNgn;
+    }
+
+    function isValidWithdrawalRequest(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'amountNgn',
+          'bankName',
+          'accountNumber',
+          'accountName',
+          'windowKey',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'amountNgn',
+          'bankName',
+          'accountNumber',
+          'accountName',
+          'windowKey',
+          'status',
+          'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.amountNgn is number && data.amountNgn > 0 && data.amountNgn <= 500000
+        && data.bankName is string && data.bankName.size() >= 2 && data.bankName.size() <= 80
+        && data.accountNumber is string && data.accountNumber.matches('^[0-9]{10}$')
+        && data.accountName is string && data.accountName.size() >= 3 && data.accountName.size() <= 100
+        && data.windowKey is string && data.windowKey.size() >= 10 && data.windowKey.size() <= 32
+        && data.status == 'pending_review'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWithdrawalQueueCreate(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'userEmail',
+          'fullName',
+          'amountNgn',
+          'bankName',
+          'accountNumber',
+          'accountName',
+          'windowKey',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'userEmail',
+          'fullName',
+          'amountNgn',
+          'bankName',
+          'accountNumber',
+          'accountName',
+          'windowKey',
+          'status',
+          'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.userEmail is string && data.userEmail.size() <= 120
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.amountNgn is number && data.amountNgn > 0 && data.amountNgn <= 500000
+        && data.bankName is string && data.bankName.size() >= 2 && data.bankName.size() <= 80
+        && data.accountNumber is string && data.accountNumber.matches('^[0-9]{10}$')
+        && data.accountName is string && data.accountName.size() >= 3 && data.accountName.size() <= 100
+        && data.windowKey is string && data.windowKey.size() >= 10 && data.windowKey.size() <= 32
+        && data.status == 'pending_review'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSocialTaskCreate(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'userEmail',
+          'fullName',
+          'taskType',
+          'platform',
+          'handle',
+          'proofText',
+          'watDate',
+          'rewardNgn',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'userEmail',
+          'fullName',
+          'taskType',
+          'platform',
+          'handle',
+          'proofText',
+          'watDate',
+          'rewardNgn',
+          'status',
+          'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.userEmail is string && data.userEmail.size() <= 120
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.taskType is string && data.taskType in ['like_post', 'comment_post', 'create_post']
+        && data.platform is string && data.platform in ['telegram', 'whatsapp', 'other']
+        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 80
+        && data.proofText is string && data.proofText.size() >= 3 && data.proofText.size() <= 300
+        && data.watDate is string && data.watDate.size() == 10 && data.watDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (
+          (data.taskType == 'like_post' && data.rewardNgn == 50) ||
+          (data.taskType == 'comment_post' && data.rewardNgn == 100) ||
+          (data.taskType == 'create_post' && data.rewardNgn == 150)
+        )
+        && data.status == 'pending_review'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRewardEvent(data, userId) {
+      return data.keys().hasAll(['ownerId', 'kind', 'label', 'amountNgn', 'reference', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'kind', 'label', 'amountNgn', 'reference', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.kind is string
+        && data.kind in ['task_reward', 'wheel_prize', 'referral_spin', 'plan_activation']
+        && data.label is string && data.label.size() >= 2 && data.label.size() <= 120
+        && data.amountNgn is number && data.amountNgn >= 0 && data.amountNgn <= 500000
+        && data.reference is string && data.reference.size() <= 100
+        && data.createdAt is timestamp;
+    }
+
+    // Connection validation probe (single-doc get only; no writes or listing)
+    match /test/connection {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Public read-only reference tiers (no client writes)
+    match /plans/{planId} {
+      allow get: if isValidId(planId);
+      allow list: if true;
+      allow write: if false;
+    }
+
+    // Server-managed admin registry (zero client writes)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isOwner(adminId);
+      allow list, write: if false;
+    }
+
+    // Top-level admin-reviewed manual withdrawal payout queue.
+    // Members can create only their own pending request (never pre-approved) and read only their own rows.
+    // Only the verified admin (samiduvimo@gmail.com) can list all rows and mark approved_paid or rejected.
+    match /withdrawalQueue/{requestId} {
+      allow get: if isValidId(requestId) && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && incoming().ownerId == request.auth.uid
+        && isValidWithdrawalQueueCreate(incoming(), request.auth.uid)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().userEmail == existing().userEmail
+        && incoming().fullName == existing().fullName
+        && incoming().amountNgn == existing().amountNgn
+        && incoming().bankName == existing().bankName
+        && incoming().accountNumber == existing().accountNumber
+        && incoming().accountName == existing().accountName
+        && incoming().windowKey == existing().windowKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().status in ['approved_paid', 'rejected']
+        && incoming().reviewedBy is string && incoming().reviewedBy.size() >= 3 && incoming().reviewedBy.size() <= 120
+        && incoming().reviewedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt']);
+
+      allow delete: if false;
+    }
+
+    // Top-level admin-reviewed social media interaction task submissions.
+    // Members can submit only their own pending proof with fixed server-matched rewards;
+    // only the verified admin (samiduvimo@gmail.com) can list all rows and approve or reject.
+    match /socialTaskQueue/{submissionId} {
+      allow get: if isValidId(submissionId) && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if isValidId(submissionId)
+        && isVerifiedUser()
+        && incoming().ownerId == request.auth.uid
+        && isValidSocialTaskCreate(incoming(), request.auth.uid)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      allow update: if isValidId(submissionId)
+        && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().userEmail == existing().userEmail
+        && incoming().fullName == existing().fullName
+        && incoming().taskType == existing().taskType
+        && incoming().platform == existing().platform
+        && incoming().handle == existing().handle
+        && incoming().proofText == existing().proofText
+        && incoming().watDate == existing().watDate
+        && incoming().rewardNgn == existing().rewardNgn
+        && incoming().createdAt == existing().createdAt
+        && incoming().status in ['approved', 'rejected']
+        && incoming().reviewedBy is string && incoming().reviewedBy.size() >= 3 && incoming().reviewedBy.size() <= 120
+        && incoming().reviewedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt']);
+
+      allow delete: if false;
+    }
+
+    // Private member profile & synced plan/payout preference (PII strictly isolated to owner/admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullName',
+          'phone',
+          'country',
+          'selectedPlanId',
+          'bankName',
+          'bankCode',
+          'accountNumber',
+          'accountName',
+          'payoutVerified',
+          'referredByCode',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+
+      // Daily educational quiz completions (Master Gate verifies parent profile exists)
+      match /taskCompletions/{completionId} {
+        allow get: if isValidId(userId) && isValidId(completionId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(completionId)
+          && isOwner(userId)
+          && isValidTaskCompletion(incoming(), userId)
+          && incoming().completedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update, delete: if false;
+      }
+
+      // Synced member balance, active plan, and referral wheel spin allowance
+      match /memberState/{stateId} {
+        allow get: if isValidId(userId) && isValidId(stateId) && stateId == 'summary' && (isOwner(userId) || isAdmin());
+        allow list: if false;
+
+        allow create: if isValidId(userId)
+          && isValidId(stateId)
+          && stateId == 'summary'
+          && isOwner(userId)
+          && isValidMemberState(incoming(), userId)
+          && isSafeInitialMemberState(incoming())
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isValidId(userId)
+          && isValidId(stateId)
+          && stateId == 'summary'
+          && (isOwner(userId) || isAdmin())
+          && isValidMemberState(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'activePlanId',
+            'paidReference',
+            'availableBalanceNgn',
+            'pendingWithdrawalNgn',
+            'taskEarningsNgn',
+            'wheelEarningsNgn',
+            'spinsRemaining',
+            'qualifiedReferrals',
+            'isReferredOnPlan',
+            'updatedAt'
+          ])
+          && (isAdmin() || isSafeOwnerMemberStateUpdate(incoming(), existing()));
+
+        allow delete: if false;
+      }
+
+      // Immutable withdrawal applications submitted during Tuesday, Thursday, and Friday windows
+      match /withdrawalRequests/{requestId} {
+        allow get: if isValidId(userId) && isValidId(requestId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(requestId)
+          && isOwner(userId)
+          && isValidWithdrawalRequest(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update, delete: if false;
+      }
+
+      // Immutable reward & wheel event log
+      match /rewardEvents/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && (isOwner(userId) || isAdmin());
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(eventId)
+          && (isOwner(userId) || isAdmin())
+          && isValidRewardEvent(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update, delete: if false;
+      }
+    }
+  }
+}

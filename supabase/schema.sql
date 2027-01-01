@@ -1,0 +1,4 @@
+-- Superseded by version-controlled migration:
+-- supabase/migrations/0001_initial_schema.sql
+--
+-- Always apply files inside supabase/migrations/ in order.

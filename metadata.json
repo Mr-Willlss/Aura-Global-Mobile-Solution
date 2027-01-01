@@ -1,0 +1,6 @@
+{
+  "name": "Aura Mobile Solutions",
+  "description": "Responsive, compliance-gated membership portal rebuild for Aura Mobile Solutions. Financial actions, payments, earnings, referrals, withdrawals, and raffles remain inactive pending legal and regulatory verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

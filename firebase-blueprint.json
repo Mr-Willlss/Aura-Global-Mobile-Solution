@@ -1,0 +1,324 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private member profile containing only non-sensitive contact details and synced reference plan preference. Never stores roles, card PINs, or banking passwords.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning member.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Member display name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional member phone number.",
+          "maxLength": 32
+        },
+        "country": {
+          "type": "string",
+          "description": "Optional member country name.",
+          "maxLength": 64
+        },
+        "selectedPlanId": {
+          "type": "string",
+          "description": "Saved reference plan ID.",
+          "enum": ["", "basic", "plus", "premium", "growth", "elite"]
+        },
+        "bankName": {
+          "type": "string",
+          "description": "Saved payout bank name (non-credential).",
+          "maxLength": 80
+        },
+        "bankCode": {
+          "type": "string",
+          "description": "CBN / Paystack bank code.",
+          "maxLength": 12
+        },
+        "accountNumber": {
+          "type": "string",
+          "description": "10-digit Nigerian NUBAN payout account number.",
+          "maxLength": 10
+        },
+        "accountName": {
+          "type": "string",
+          "description": "Account holder full name.",
+          "maxLength": 100
+        },
+        "payoutVerified": {
+          "type": "boolean",
+          "description": "True only when Paystack resolve-account confirmed the account holder name."
+        },
+        "referredByCode": {
+          "type": "string",
+          "description": "Optional short referral code captured on arrival or profile setup.",
+          "maxLength": 24
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "fullName", "phone", "country", "selectedPlanId", "createdAt", "updatedAt"]
+    },
+    "TaskCompletion": {
+      "title": "TaskCompletion",
+      "description": "Daily educational briefing completion record synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the member.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "watDate": {
+          "type": "string",
+          "description": "Nigeria WAT date key (YYYY-MM-DD).",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "slotId": {
+          "type": "integer",
+          "description": "Task slot index between 1 and 5."
+        },
+        "completionType": {
+          "type": "string",
+          "description": "Strictly educational_quiz.",
+          "enum": ["educational_quiz"]
+        },
+        "cashCreditNgn": {
+          "type": "number",
+          "description": "Recorded slot credit marker (0 on completion record; reward ledger tracks member balances)."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server completion timestamp."
+        }
+      },
+      "required": ["ownerId", "watDate", "slotId", "completionType", "cashCreditNgn", "completedAt"]
+    },
+    "MemberState": {
+      "title": "MemberState",
+      "description": "Synced member ledger summary tracking active plan, balances, and referral wheel spin allowance.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "activePlanId": {
+          "type": "string",
+          "enum": ["", "basic", "plus", "premium", "growth", "elite"]
+        },
+        "paidReference": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "availableBalanceNgn": { "type": "number" },
+        "pendingWithdrawalNgn": { "type": "number" },
+        "taskEarningsNgn": { "type": "number" },
+        "wheelEarningsNgn": { "type": "number" },
+        "spinsRemaining": { "type": "integer" },
+        "qualifiedReferrals": { "type": "integer" },
+        "isReferredOnPlan": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "activePlanId",
+        "paidReference",
+        "availableBalanceNgn",
+        "pendingWithdrawalNgn",
+        "taskEarningsNgn",
+        "wheelEarningsNgn",
+        "spinsRemaining",
+        "qualifiedReferrals",
+        "isReferredOnPlan",
+        "updatedAt"
+      ]
+    },
+    "WithdrawalRequest": {
+      "title": "WithdrawalRequest",
+      "description": "Member withdrawal application submitted on Tuesday, Thursday, or Friday (WAT). Never stores PINs, BVNs, OTPs, or banking passwords.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountNgn": { "type": "number" },
+        "bankName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "accountNumber": { "type": "string", "pattern": "^[0-9]{10}$" },
+        "accountName": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "windowKey": { "type": "string", "minLength": 10, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending_review"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "amountNgn",
+        "bankName",
+        "accountNumber",
+        "accountName",
+        "windowKey",
+        "status",
+        "createdAt"
+      ]
+    },
+    "RewardEvent": {
+      "title": "RewardEvent",
+      "description": "Immutable activity record for task rewards, wheel prizes, referral spins, and plan activations.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": {
+          "type": "string",
+          "enum": ["task_reward", "wheel_prize", "referral_spin", "plan_activation"]
+        },
+        "label": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "amountNgn": { "type": "number" },
+        "reference": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "kind", "label", "amountNgn", "reference", "createdAt"]
+    },
+    "WithdrawalQueueItem": {
+      "title": "WithdrawalQueueItem",
+      "description": "Top-level admin-reviewed manual withdrawal payout request. Readable/listable by verified admin samiduvimo@gmail.com or owning member.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 120 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "amountNgn": { "type": "number" },
+        "bankName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "accountNumber": { "type": "string", "pattern": "^[0-9]{10}$" },
+        "accountName": { "type": "string", "minLength": 3, "maxLength": 100 },
+        "windowKey": { "type": "string", "minLength": 10, "maxLength": 32 },
+        "status": { "type": "string", "enum": ["pending_review", "approved_paid", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "userEmail",
+        "fullName",
+        "amountNgn",
+        "bankName",
+        "accountNumber",
+        "accountName",
+        "windowKey",
+        "status",
+        "createdAt"
+      ]
+    },
+    "SocialTaskSubmission": {
+      "title": "SocialTaskSubmission",
+      "description": "Member-submitted proof for daily social media interaction tasks (like, comment, create post). Admin-verified before reward credit.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userEmail": { "type": "string", "maxLength": 120 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "taskType": { "type": "string", "enum": ["like_post", "comment_post", "create_post"] },
+        "platform": { "type": "string", "enum": ["telegram", "whatsapp", "other"] },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "proofText": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "watDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "rewardNgn": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending_review", "approved", "rejected"] },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "userEmail",
+        "fullName",
+        "taskType",
+        "platform",
+        "handle",
+        "proofText",
+        "watDate",
+        "rewardNgn",
+        "status",
+        "createdAt"
+      ]
+    },
+    "ReferencePlan": {
+      "title": "ReferencePlan",
+      "description": "Public read-only membership tier metadata.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "enum": ["basic", "plus", "premium", "growth", "elite"]
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "referenceContributionNgn": {
+          "type": "number"
+        },
+        "investmentLine": {
+          "type": "string",
+          "maxLength": 80
+        }
+      },
+      "required": ["id", "name", "referenceContributionNgn", "investmentLine"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-only member profiles, payout bank details, and synced plan preferences."
+    },
+    "/users/{userId}/taskCompletions/{completionId}": {
+      "schema": { "$ref": "#/entities/TaskCompletion" },
+      "description": "Daily educational briefing completion records for cross-device sync."
+    },
+    "/users/{userId}/memberState/{stateId}": {
+      "schema": { "$ref": "#/entities/MemberState" },
+      "description": "Private owner-only balance, active plan, and referral spin summary."
+    },
+    "/users/{userId}/withdrawalRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/WithdrawalRequest" },
+      "description": "Immutable Tuesday, Thursday, and Friday withdrawal applications."
+    },
+    "/users/{userId}/rewardEvents/{eventId}": {
+      "schema": { "$ref": "#/entities/RewardEvent" },
+      "description": "Immutable reward, spin, and activation ledger events."
+    },
+    "/withdrawalQueue/{requestId}": {
+      "schema": { "$ref": "#/entities/WithdrawalQueueItem" },
+      "description": "Admin-reviewed manual payout queue. Only verified admin can approve/reject and list all members."
+    },
+    "/socialTaskQueue/{submissionId}": {
+      "schema": { "$ref": "#/entities/SocialTaskSubmission" },
+      "description": "Admin-reviewed daily social media interaction submissions. Members create pending entries and read only their own."
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/ReferencePlan" },
+      "description": "Public read-only membership tiers."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Server-managed admin registry. Client writes are strictly denied."
+    }
+  }
+}

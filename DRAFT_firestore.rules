@@ -1,0 +1,214 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'samiduvimo@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'fullName', 'phone', 'country', 'selectedPlanId', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid',
+          'fullName',
+          'phone',
+          'country',
+          'selectedPlanId',
+          'bankName',
+          'bankCode',
+          'accountNumber',
+          'accountName',
+          'payoutVerified',
+          'referredByCode',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.phone is string && data.phone.size() <= 32
+        && data.country is string && data.country.size() <= 64
+        && data.selectedPlanId is string
+        && data.selectedPlanId in ['', 'basic', 'plus', 'premium', 'growth', 'elite']
+        && data.get('bankName', '') is string && data.get('bankName', '').size() <= 80
+        && data.get('bankCode', '') is string && data.get('bankCode', '').size() <= 12
+        && data.get('accountNumber', '') is string
+        && (data.get('accountNumber', '') == '' || data.get('accountNumber', '').matches('^[0-9]{10}$'))
+        && data.get('accountName', '') is string && data.get('accountName', '').size() <= 100
+        && data.get('payoutVerified', false) is bool
+        && data.get('referredByCode', '') is string && data.get('referredByCode', '').size() <= 24
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPaystackRef(ref) {
+      return ref is string && ref.matches('^aura_(basic|plus|premium|growth|elite)_[0-9]{10,16}_[a-f0-9]{12,24}$');
+    }
+
+    function isValidWithdrawalQueueCreate(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'userEmail',
+          'fullName',
+          'amountNgn',
+          'bankName',
+          'accountNumber',
+          'accountName',
+          'windowKey',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'userEmail',
+          'fullName',
+          'amountNgn',
+          'bankName',
+          'accountNumber',
+          'accountName',
+          'windowKey',
+          'status',
+          'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.userEmail is string && data.userEmail.size() <= 120
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.amountNgn is number && data.amountNgn > 0 && data.amountNgn <= 500000
+        && data.bankName is string && data.bankName.size() >= 2 && data.bankName.size() <= 80
+        && data.accountNumber is string && data.accountNumber.matches('^[0-9]{10}$')
+        && data.accountName is string && data.accountName.size() >= 3 && data.accountName.size() <= 100
+        && data.windowKey is string && data.windowKey.size() >= 10 && data.windowKey.size() <= 32
+        && data.status == 'pending_review'
+        && data.createdAt is timestamp;
+    }
+
+    match /withdrawalQueue/{requestId} {
+      allow get: if isValidId(requestId) && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(requestId)
+        && isVerifiedUser()
+        && incoming().ownerId == request.auth.uid
+        && isValidWithdrawalQueueCreate(incoming(), request.auth.uid)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().userEmail == existing().userEmail
+        && incoming().fullName == existing().fullName
+        && incoming().amountNgn == existing().amountNgn
+        && incoming().bankName == existing().bankName
+        && incoming().accountNumber == existing().accountNumber
+        && incoming().accountName == existing().accountName
+        && incoming().windowKey == existing().windowKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().status in ['approved_paid', 'rejected']
+        && incoming().reviewedBy is string && incoming().reviewedBy.size() >= 3 && incoming().reviewedBy.size() <= 120
+        && incoming().reviewedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt']);
+      allow delete: if false;
+    }
+
+    function isValidSocialTaskCreate(data, userId) {
+      return data.keys().hasAll([
+          'ownerId',
+          'userEmail',
+          'fullName',
+          'taskType',
+          'platform',
+          'handle',
+          'proofText',
+          'watDate',
+          'rewardNgn',
+          'status',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId',
+          'userEmail',
+          'fullName',
+          'taskType',
+          'platform',
+          'handle',
+          'proofText',
+          'watDate',
+          'rewardNgn',
+          'status',
+          'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.userEmail is string && data.userEmail.size() <= 120
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 100
+        && data.taskType is string && data.taskType in ['like_post', 'comment_post', 'create_post']
+        && data.platform is string && data.platform in ['telegram', 'whatsapp', 'other']
+        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 80
+        && data.proofText is string && data.proofText.size() >= 3 && data.proofText.size() <= 300
+        && data.watDate is string && data.watDate.size() == 10 && data.watDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && (
+          (data.taskType == 'like_post' && data.rewardNgn == 50) ||
+          (data.taskType == 'comment_post' && data.rewardNgn == 100) ||
+          (data.taskType == 'create_post' && data.rewardNgn == 150)
+        )
+        && data.status == 'pending_review'
+        && data.createdAt is timestamp;
+    }
+
+    match /socialTaskQueue/{submissionId} {
+      allow get: if isValidId(submissionId) && (isAdmin() || (isVerifiedUser() && existing().ownerId == request.auth.uid));
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerId == request.auth.uid);
+      allow create: if isValidId(submissionId)
+        && isVerifiedUser()
+        && incoming().ownerId == request.auth.uid
+        && isValidSocialTaskCreate(incoming(), request.auth.uid)
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+      allow update: if isValidId(submissionId)
+        && isAdmin()
+        && incoming().ownerId == existing().ownerId
+        && incoming().userEmail == existing().userEmail
+        && incoming().fullName == existing().fullName
+        && incoming().taskType == existing().taskType
+        && incoming().platform == existing().platform
+        && incoming().handle == existing().handle
+        && incoming().proofText == existing().proofText
+        && incoming().watDate == existing().watDate
+        && incoming().rewardNgn == existing().rewardNgn
+        && incoming().createdAt == existing().createdAt
+        && incoming().status in ['approved', 'rejected']
+        && incoming().reviewedBy is string && incoming().reviewedBy.size() >= 3 && incoming().reviewedBy.size() <= 120
+        && incoming().reviewedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt']);
+      allow delete: if false;
+    }
+  }
+}
