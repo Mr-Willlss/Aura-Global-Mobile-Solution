@@ -50,9 +50,9 @@ export interface RafflePrize {
   textColor: string;
 }
 
-export const AURA_LOGO_MARK_URL = '/src/assets/images/aura_investment_mark_1798719844324.jpg';
+export const AURA_LOGO_MARK_URL = `${import.meta.env.BASE_URL}src/assets/images/aura_investment_mark_1798719844324.jpg`;
 
-export const PRIZE_CASH_IMAGE_URL = '/src/assets/images/prize_cash_naira_1798719844918.jpg';
+export const PRIZE_CASH_IMAGE_URL = `${import.meta.env.BASE_URL}src/assets/images/prize_cash_naira_1798719844918.jpg`;
 
 export const RISK_NOTICE = {
   heading: 'Important risk information',
@@ -80,7 +80,7 @@ export const RAFFLE_PRIZES: RafflePrize[] = [
     shortLabel: 'Earbuds',
     kind: 'item',
     cashValueNgn: 25000,
-    imageUrl: '/src/assets/images/prize_earbuds_1798719845108.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/prize_earbuds_1798719845108.jpg`,
     imageAlt: 'Wireless earbuds in open charging case',
     color: '#F4F5F7',
     textColor: '#0F172A',
@@ -102,7 +102,7 @@ export const RAFFLE_PRIZES: RafflePrize[] = [
     shortLabel: 'Watch',
     kind: 'item',
     cashValueNgn: 35000,
-    imageUrl: '/src/assets/images/prize_smartwatch_1798719845260.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/prize_smartwatch_1798719845260.jpg`,
     imageAlt: 'Brushed steel smartwatch with leather strap',
     color: '#ECEEF2',
     textColor: '#0F172A',
@@ -124,7 +124,7 @@ export const RAFFLE_PRIZES: RafflePrize[] = [
     shortLabel: 'Phone',
     kind: 'item',
     cashValueNgn: 120000,
-    imageUrl: '/src/assets/images/prize_smartphone_1798719845752.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/prize_smartphone_1798719845752.jpg`,
     imageAlt: 'Modern graphite titanium smartphone',
     color: '#F4F5F7',
     textColor: '#0F172A',
@@ -146,7 +146,7 @@ export const RAFFLE_PRIZES: RafflePrize[] = [
     shortLabel: 'Laptop',
     kind: 'item',
     cashValueNgn: 250000,
-    imageUrl: '/src/assets/images/prize_laptop_1798719845787.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/prize_laptop_1798719845787.jpg`,
     imageAlt: 'Silver aluminum ultrabook laptop',
     color: '#ECEEF2',
     textColor: '#0F172A',
@@ -163,7 +163,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'DANGCEM',
     marketLabel: 'Nigerian equities',
     category: 'Large-cap industrial',
-    imageUrl: '/src/assets/images/carousel_dangote_cement_1798716170550.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_dangote_cement_1798716170550.jpg`,
     imageAlt: 'Industrial cement manufacturing silos at dusk representing Dangote Cement',
     summary: 'Entry membership tier centered on the Dangote Cement theme.',
     description:
@@ -189,7 +189,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'MTNN',
     marketLabel: 'Nigerian equities',
     category: 'Telecommunications',
-    imageUrl: '/src/assets/images/carousel_mtn_nigeria_1798716170994.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_mtn_nigeria_1798716170994.jpg`,
     imageAlt: 'Modern telecommunications office workspace in Lagos representing MTN Nigeria',
     summary: 'Balanced tier centered on Nigeria’s leading telecom network theme.',
     description:
@@ -215,7 +215,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'AIRTELAFRI',
     marketLabel: 'Regional equities',
     category: 'Telecoms and mobile money',
-    imageUrl: '/src/assets/images/carousel_airtel_africa_1798716171736.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_airtel_africa_1798716171736.jpg`,
     imageAlt: 'Glass financial connectivity headquarters at twilight representing Airtel Africa',
     summary: 'Mid-tier membership paired with the Airtel Africa regional theme.',
     description:
@@ -241,7 +241,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'TSLA',
     marketLabel: 'Global equities',
     category: 'Electric vehicles and energy',
-    imageUrl: '/src/assets/images/carousel_tesla_ev_1798716172230.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_tesla_ev_1798716172230.jpg`,
     imageAlt: 'Silver electric sedan inside a concrete and glass pavilion representing Tesla',
     summary: 'Growth-focused tier paired with global electric mobility and clean energy.',
     description:
@@ -267,7 +267,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'IPO WATCH',
     marketLabel: 'Primary market theme',
     category: 'Industrial and refinery watch',
-    imageUrl: '/src/assets/images/carousel_dangote_ipo_1798716172030.jpg',
+    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_dangote_ipo_1798716172030.jpg`,
     imageAlt: 'West African coastal skyline and industrial refinery complex at dusk representing Dangote IPO',
     summary: 'Top membership tier following the Dangote IPO industrial watch theme.',
     description:
@@ -508,3 +508,4 @@ export const SOCIAL_TASKS: SocialTaskItem[] = [
     supportsCaptionCopy: true,
   },
 ];
+
