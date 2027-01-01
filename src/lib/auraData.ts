@@ -292,8 +292,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 1 · Market Check',
     slotType: 'quiz',
     description: 'Watch this brief explainer on why investment values rise and fall before answering the question below.',
-    videoUrl: '/videos/slot1-market-check.mp4',
-    posterUrl: '/videos/slot1-market-check-poster.jpg',
+    videoUrl: `${import.meta.env.BASE_URL}videos/slot1-market-check.mp4`,
+    posterUrl: `${import.meta.env.BASE_URL}videos/slot1-market-check-poster.jpg`,
     durationLabel: '0:16',
     quizQuestion: {
       prompt: 'Are market-linked investment returns identical every single day?',
@@ -310,8 +310,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 2 · Membership Tiers',
     slotType: 'video_placeholder',
     description: 'Short walkthrough of Aura’s five membership tiers and featured market themes.',
-    videoUrl: '/videos/slot2-membership-tiers.mp4',
-    posterUrl: '/videos/slot2-membership-tiers-poster.jpg',
+    videoUrl: `${import.meta.env.BASE_URL}videos/slot2-membership-tiers.mp4`,
+    posterUrl: `${import.meta.env.BASE_URL}videos/slot2-membership-tiers-poster.jpg`,
     durationLabel: '0:16',
   },
   {
@@ -319,8 +319,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 3 · Ownership Literacy',
     slotType: 'quiz',
     description: 'Watch this short video explaining the difference between featured market themes and direct share ownership.',
-    videoUrl: '/videos/slot3-ownership-literacy.mp4',
-    posterUrl: '/videos/slot3-ownership-literacy-poster.jpg',
+    videoUrl: `${import.meta.env.BASE_URL}videos/slot3-ownership-literacy.mp4`,
+    posterUrl: `${import.meta.env.BASE_URL}videos/slot3-ownership-literacy-poster.jpg`,
     durationLabel: '0:16',
     quizQuestion: {
       prompt: 'What does a featured company name on a membership card confirm by itself?',
@@ -337,8 +337,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 4 · Referral Rewards',
     slotType: 'video_placeholder',
     description: 'Briefing on mutual free spins and how item prizes are valued in cash equivalent.',
-    videoUrl: '/videos/slot4-referral-rewards.mp4',
-    posterUrl: '/videos/slot4-referral-rewards-poster.jpg',
+    videoUrl: `${import.meta.env.BASE_URL}videos/slot4-referral-rewards.mp4`,
+    posterUrl: `${import.meta.env.BASE_URL}videos/slot4-referral-rewards-poster.jpg`,
     durationLabel: '0:16',
   },
   {
@@ -346,8 +346,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 5 · Account Safety',
     slotType: 'quiz',
     description: 'Watch this safety briefing on protecting your banking details before answering the question below.',
-    videoUrl: '/videos/slot5-account-safety.mp4',
-    posterUrl: '/videos/slot5-account-safety-poster.jpg',
+    videoUrl: `${import.meta.env.BASE_URL}videos/slot5-account-safety.mp4`,
+    posterUrl: `${import.meta.env.BASE_URL}videos/slot5-account-safety-poster.jpg`,
     durationLabel: '0:16',
     quizQuestion: {
       prompt: 'Should any membership profile ever ask for your card PIN or bank login password?',
@@ -508,4 +508,5 @@ export const SOCIAL_TASKS: SocialTaskItem[] = [
     supportsCaptionCopy: true,
   },
 ];
+
 
