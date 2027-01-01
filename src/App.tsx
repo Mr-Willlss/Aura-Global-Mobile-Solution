@@ -42,6 +42,7 @@ import {
   PLAN_DAILY_TASK_REWARD_NGN,
 } from './lib/rules';
 import type { AppRoute } from './lib/rules';
+import { apiUrl, getAppOriginWithBase, stripBasePath, withBasePath } from './lib/runtimeUrls';
 import { MAX_DAILY_VIDEOS } from './lib/lessonCurriculum';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -81,7 +82,7 @@ function getStoredReferralCode(): string {
 
 export default function App() {
   const [route, setRoute] = useState<AppRoute>(() =>
-    normalizeRoute(typeof window !== 'undefined' ? window.location.pathname : '/'),
+    normalizeRoute(typeof window !== 'undefined' ? stripBasePath(window.location.pathname) : '/'),
   );
   const [authReady, setAuthReady] = useState(false);
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
@@ -120,7 +121,7 @@ export default function App() {
   // Capture shortened referral links (/r/CODE) or ?ref=CODE on initial landing.
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const path = window.location.pathname;
+    const path = stripBasePath(window.location.pathname);
     const search = window.location.search;
     const matchPath = path.match(/^\/r\/([a-zA-Z0-9_\-]{4,24})\/?$/);
     const params = new URLSearchParams(search);
@@ -137,14 +138,14 @@ export default function App() {
       setToast(`Referral code ${cleanCode} saved for your account.`);
     }
     if (matchPath) {
-      window.history.replaceState({}, '', '/');
+      window.history.replaceState({}, '', withBasePath('/'));
       setRoute('/');
     }
   }, []);
 
   useEffect(() => {
     const onPopState = () => {
-      setRoute(normalizeRoute(window.location.pathname));
+      setRoute(normalizeRoute(stripBasePath(window.location.pathname)));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -379,7 +380,9 @@ export default function App() {
       email: firebaseUser.email,
     });
 
-    void fetch(`/api/paystack/verify/${encodeURIComponent(paystackRef)}?${verifyQuery.toString()}`)
+    void fetch(
+      apiUrl(`/api/paystack/verify/${encodeURIComponent(paystackRef)}?${verifyQuery.toString()}`),
+    )
       .then(async (res) => {
         const data = (await res.json()) as {
           verified?: boolean;
@@ -483,8 +486,9 @@ export default function App() {
   const navigate = useCallback(
     (nextRoute: AppRoute) => {
       const isRouteChange = nextRoute !== route;
-      if (typeof window !== 'undefined' && window.location.pathname !== nextRoute) {
-        window.history.pushState({}, '', nextRoute);
+      const targetPath = withBasePath(nextRoute);
+      if (typeof window !== 'undefined' && window.location.pathname !== targetPath) {
+        window.history.pushState({}, '', targetPath);
       }
       setRoute(nextRoute);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -562,13 +566,15 @@ export default function App() {
         return { ok: false, message: 'Please sign in before purchasing a plan.' };
       }
 
-      const response = await fetch('/api/paystack/initialize', {
+      const returnOrigin = getAppOriginWithBase();
+      const response = await fetch(apiUrl('/api/paystack/initialize'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           planId: plan.id,
           email: firebaseUser.email,
           userId: firebaseUser.uid,
+          returnUrl: returnOrigin ? `${returnOrigin}/plans` : undefined,
         }),
       });
 

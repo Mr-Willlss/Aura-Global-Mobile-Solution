@@ -43,6 +43,21 @@ function getPaystackSecretKey(): string | null {
   return key;
 }
 
+function getAllowedOrigins(): string[] {
+  return (process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((entry) => entry.trim().replace(/\/+$/, ''))
+    .filter((entry) => {
+      try {
+        const parsed = new URL(entry);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    })
+    .map((entry) => new URL(entry).origin);
+}
+
 function getSafeCallbackOrigin(req: express.Request): string {
   const appUrl = process.env.APP_URL?.trim();
   if (appUrl && /^https?:\/\//i.test(appUrl) && !appUrl.includes('MY_APP_URL')) {
@@ -60,6 +75,22 @@ function getSafeCallbackOrigin(req: express.Request): string {
   const hostRaw = (req.headers['x-forwarded-host'] as string | undefined)?.split(',')[0]?.trim() || req.get('host') || `localhost:${PORT}`;
   const safeHost = /^[a-zA-Z0-9.\-]+(:\d{1,5})?$/.test(hostRaw) ? hostRaw : `localhost:${PORT}`;
   return `${proto}://${safeHost}`;
+}
+
+function getSafePaystackCallbackBase(req: express.Request, requestedReturnUrl: unknown): string {
+  const fallback = `${getSafeCallbackOrigin(req)}/plans`;
+  if (typeof requestedReturnUrl !== 'string' || !requestedReturnUrl.trim()) {
+    return fallback;
+  }
+  try {
+    const parsed = new URL(requestedReturnUrl.trim());
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return fallback;
+    const allowed = new Set<string>([getSafeCallbackOrigin(req), ...getAllowedOrigins()]);
+    if (!allowed.has(parsed.origin)) return fallback;
+    return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '') || parsed.origin;
+  } catch {
+    return fallback;
+  }
 }
 
 // Lightweight in-memory rate limiters (general API + stricter payment/bank routes; no PII logged).
@@ -132,8 +163,20 @@ async function startServer() {
     next();
   });
 
-  app.use('/api', (_req, res, next) => {
+  app.use('/api', (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    const origin = typeof req.headers.origin === 'string' ? req.headers.origin.trim() : '';
+    const allowedOrigins = getAllowedOrigins();
+    if (origin && allowedOrigins.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
     next();
   }, rateLimit);
 
@@ -194,7 +237,8 @@ async function startServer() {
 
     const amountKobo = Math.round(trustedPriceNgn * 100);
     const reference = `aura_${planId}_${Date.now()}_${crypto.randomBytes(6).toString('hex')}`;
-    const callbackUrl = `${getSafeCallbackOrigin(req)}/plans?paystack_ref=${encodeURIComponent(reference)}`;
+    const callbackBase = getSafePaystackCallbackBase(req, req.body?.returnUrl);
+    const callbackUrl = `${callbackBase}?paystack_ref=${encodeURIComponent(reference)}`;
 
     try {
       const response = await fetch('https://api.paystack.co/transaction/initialize', {

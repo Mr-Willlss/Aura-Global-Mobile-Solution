@@ -1,3 +1,5 @@
+import { assetUrl } from './runtimeUrls';
+
 export interface AuraPlan {
   id: 'basic' | 'plus' | 'premium' | 'growth' | 'elite';
   name: string;
@@ -50,9 +52,9 @@ export interface RafflePrize {
   textColor: string;
 }
 
-export const AURA_LOGO_MARK_URL = `${import.meta.env.BASE_URL}src/assets/images/aura_investment_mark_1798719844324.jpg`;
+export const AURA_LOGO_MARK_URL = assetUrl('/src/assets/images/aura_investment_mark_1798719844324.jpg');
 
-export const PRIZE_CASH_IMAGE_URL = `${import.meta.env.BASE_URL}src/assets/images/prize_cash_naira_1798719844918.jpg`;
+export const PRIZE_CASH_IMAGE_URL = assetUrl('/src/assets/images/prize_cash_naira_1798719844918.jpg');
 
 export const RISK_NOTICE = {
   heading: 'Important risk information',
@@ -80,7 +82,7 @@ export const RAFFLE_PRIZES: RafflePrize[] = [
     shortLabel: 'Earbuds',
     kind: 'item',
     cashValueNgn: 25000,
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/prize_earbuds_1798719845108.jpg`,
+    imageUrl: assetUrl('/src/assets/images/prize_earbuds_1798719845108.jpg'),
     imageAlt: 'Wireless earbuds in open charging case',
     color: '#F4F5F7',
     textColor: '#0F172A',
@@ -102,7 +104,7 @@ export const RAFFLE_PRIZES: RafflePrize[] = [
     shortLabel: 'Watch',
     kind: 'item',
     cashValueNgn: 35000,
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/prize_smartwatch_1798719845260.jpg`,
+    imageUrl: assetUrl('/src/assets/images/prize_smartwatch_1798719845260.jpg'),
     imageAlt: 'Brushed steel smartwatch with leather strap',
     color: '#ECEEF2',
     textColor: '#0F172A',
@@ -124,7 +126,7 @@ export const RAFFLE_PRIZES: RafflePrize[] = [
     shortLabel: 'Phone',
     kind: 'item',
     cashValueNgn: 120000,
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/prize_smartphone_1798719845752.jpg`,
+    imageUrl: assetUrl('/src/assets/images/prize_smartphone_1798719845752.jpg'),
     imageAlt: 'Modern graphite titanium smartphone',
     color: '#F4F5F7',
     textColor: '#0F172A',
@@ -146,7 +148,7 @@ export const RAFFLE_PRIZES: RafflePrize[] = [
     shortLabel: 'Laptop',
     kind: 'item',
     cashValueNgn: 250000,
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/prize_laptop_1798719845787.jpg`,
+    imageUrl: assetUrl('/src/assets/images/prize_laptop_1798719845787.jpg'),
     imageAlt: 'Silver aluminum ultrabook laptop',
     color: '#ECEEF2',
     textColor: '#0F172A',
@@ -163,7 +165,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'DANGCEM',
     marketLabel: 'Nigerian equities',
     category: 'Large-cap industrial',
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_dangote_cement_1798716170550.jpg`,
+    imageUrl: assetUrl('/src/assets/images/carousel_dangote_cement_1798716170550.jpg'),
     imageAlt: 'Industrial cement manufacturing silos at dusk representing Dangote Cement',
     summary: 'Entry membership tier centered on the Dangote Cement theme.',
     description:
@@ -189,7 +191,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'MTNN',
     marketLabel: 'Nigerian equities',
     category: 'Telecommunications',
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_mtn_nigeria_1798716170994.jpg`,
+    imageUrl: assetUrl('/src/assets/images/carousel_mtn_nigeria_1798716170994.jpg'),
     imageAlt: 'Modern telecommunications office workspace in Lagos representing MTN Nigeria',
     summary: 'Balanced tier centered on Nigeria’s leading telecom network theme.',
     description:
@@ -215,7 +217,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'AIRTELAFRI',
     marketLabel: 'Regional equities',
     category: 'Telecoms and mobile money',
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_airtel_africa_1798716171736.jpg`,
+    imageUrl: assetUrl('/src/assets/images/carousel_airtel_africa_1798716171736.jpg'),
     imageAlt: 'Glass financial connectivity headquarters at twilight representing Airtel Africa',
     summary: 'Mid-tier membership paired with the Airtel Africa regional theme.',
     description:
@@ -241,7 +243,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'TSLA',
     marketLabel: 'Global equities',
     category: 'Electric vehicles and energy',
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_tesla_ev_1798716172230.jpg`,
+    imageUrl: assetUrl('/src/assets/images/carousel_tesla_ev_1798716172230.jpg'),
     imageAlt: 'Silver electric sedan inside a concrete and glass pavilion representing Tesla',
     summary: 'Growth-focused tier paired with global electric mobility and clean energy.',
     description:
@@ -267,7 +269,7 @@ export const AURA_PLANS: AuraPlan[] = [
     ticker: 'IPO WATCH',
     marketLabel: 'Primary market theme',
     category: 'Industrial and refinery watch',
-    imageUrl: `${import.meta.env.BASE_URL}src/assets/images/carousel_dangote_ipo_1798716172030.jpg`,
+    imageUrl: assetUrl('/src/assets/images/carousel_dangote_ipo_1798716172030.jpg'),
     imageAlt: 'West African coastal skyline and industrial refinery complex at dusk representing Dangote IPO',
     summary: 'Top membership tier following the Dangote IPO industrial watch theme.',
     description:
@@ -292,8 +294,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 1 · Market Check',
     slotType: 'quiz',
     description: 'Watch this brief explainer on why investment values rise and fall before answering the question below.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/slot1-market-check.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/slot1-market-check-poster.jpg`,
+    videoUrl: assetUrl('/videos/slot1-market-check.mp4'),
+    posterUrl: assetUrl('/videos/slot1-market-check-poster.jpg'),
     durationLabel: '0:16',
     quizQuestion: {
       prompt: 'Are market-linked investment returns identical every single day?',
@@ -310,8 +312,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 2 · Membership Tiers',
     slotType: 'video_placeholder',
     description: 'Short walkthrough of Aura’s five membership tiers and featured market themes.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/slot2-membership-tiers.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/slot2-membership-tiers-poster.jpg`,
+    videoUrl: assetUrl('/videos/slot2-membership-tiers.mp4'),
+    posterUrl: assetUrl('/videos/slot2-membership-tiers-poster.jpg'),
     durationLabel: '0:16',
   },
   {
@@ -319,8 +321,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 3 · Ownership Literacy',
     slotType: 'quiz',
     description: 'Watch this short video explaining the difference between featured market themes and direct share ownership.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/slot3-ownership-literacy.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/slot3-ownership-literacy-poster.jpg`,
+    videoUrl: assetUrl('/videos/slot3-ownership-literacy.mp4'),
+    posterUrl: assetUrl('/videos/slot3-ownership-literacy-poster.jpg'),
     durationLabel: '0:16',
     quizQuestion: {
       prompt: 'What does a featured company name on a membership card confirm by itself?',
@@ -337,8 +339,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 4 · Referral Rewards',
     slotType: 'video_placeholder',
     description: 'Briefing on mutual free spins and how item prizes are valued in cash equivalent.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/slot4-referral-rewards.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/slot4-referral-rewards-poster.jpg`,
+    videoUrl: assetUrl('/videos/slot4-referral-rewards.mp4'),
+    posterUrl: assetUrl('/videos/slot4-referral-rewards-poster.jpg'),
     durationLabel: '0:16',
   },
   {
@@ -346,8 +348,8 @@ export const TASK_SLOTS: TaskSlot[] = [
     title: 'Slot 5 · Account Safety',
     slotType: 'quiz',
     description: 'Watch this safety briefing on protecting your banking details before answering the question below.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/slot5-account-safety.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/slot5-account-safety-poster.jpg`,
+    videoUrl: assetUrl('/videos/slot5-account-safety.mp4'),
+    posterUrl: assetUrl('/videos/slot5-account-safety-poster.jpg'),
     durationLabel: '0:16',
     quizQuestion: {
       prompt: 'Should any membership profile ever ask for your card PIN or bank login password?',
@@ -508,5 +510,3 @@ export const SOCIAL_TASKS: SocialTaskItem[] = [
     supportsCaptionCopy: true,
   },
 ];
-
-

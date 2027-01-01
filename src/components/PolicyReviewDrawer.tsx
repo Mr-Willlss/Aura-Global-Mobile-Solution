@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Loader2, Send } from 'lucide-react';
+import { apiUrl } from '../lib/runtimeUrls';
 
 interface PolicyReviewDrawerProps {
   defaultTopic?: string;
@@ -29,7 +30,7 @@ export function PolicyReviewPanel({ defaultTopic = 'general' }: PolicyReviewDraw
     setAnswer(null);
 
     try {
-      const response = await fetch('/api/review', {
+      const response = await fetch(apiUrl('/api/review'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question: trimmed, topic: defaultTopic }),

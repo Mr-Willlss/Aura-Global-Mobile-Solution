@@ -4,9 +4,16 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function normalizeViteBase(raw?: string): string {
+  const trimmed = (raw || '/').trim();
+  if (!trimmed || trimmed === '/' || trimmed === './' || trimmed === '.') return '/';
+  const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+  return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+}
+
 export default defineConfig(() => {
   return {
-    base: process.env.GITHUB_PAGES === 'true' ? '/Aura-Global-Mobile-Solution/' : '/',
+    base: normalizeViteBase(process.env.VITE_BASE_PATH),
     plugins: [
       react(),
       tailwindcss(),
@@ -25,12 +32,6 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-          // GitHub Pages does not provide SPA rewrites. Serve the app shell at
-          // nested URLs so refreshing routes such as /tasks does not 404.
-          const indexFile = path.resolve(distDir, 'index.html');
-          if (fs.existsSync(indexFile)) {
-            fs.copyFileSync(indexFile, path.resolve(distDir, '404.html'));
           }
         },
       },
@@ -55,4 +56,3 @@ export default defineConfig(() => {
     },
   };
 });
-

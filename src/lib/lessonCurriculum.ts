@@ -1,3 +1,5 @@
+import { assetUrl } from './runtimeUrls';
+
 export type PlanId = 'basic' | 'plus' | 'premium' | 'growth' | 'elite';
 
 export interface LessonQuizItem {
@@ -35,8 +37,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'basic',
     title: 'Industrial Values & Variable Returns',
     description: 'Listen to how construction demand, energy costs, and market cycles affect company value.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y1.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y1-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/basic-y1.mp4'),
+    posterUrl: assetUrl('/videos/lessons/basic-y1-poster.jpg'),
     durationLabel: '0:23',
     prompt: 'Why can returns linked to Dangote Cement never be identical every single day?',
     options: [
@@ -51,8 +53,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'basic',
     title: 'Industrial Capacity & Long-Term Cycles',
     description: 'Understand why large manufacturing plants operate on multi-year cycles rather than instant daily results.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y2.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y2-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/basic-y2.mp4'),
+    posterUrl: assetUrl('/videos/lessons/basic-y2-poster.jpg'),
     durationLabel: '0:24',
     prompt: 'What usually drives short-term swings in a cement manufacturer’s quarterly results?',
     options: [
@@ -67,8 +69,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'basic',
     title: 'Theme Labels vs. Legal Share Ownership',
     description: 'Learn what a featured company label represents and how real share ownership is documented.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/basic-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/basic-y3-poster.jpg'),
     durationLabel: '0:21',
     prompt: 'Does displaying Dangote Cement on a membership card issue shares in your legal name?',
     options: [
@@ -85,8 +87,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'plus',
     title: 'Telecoms Demand & Market Movement',
     description: 'Hear how data usage, inflation, regulation, and exchange rates shape telecom company valuations.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y1.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y1-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/plus-y1.mp4'),
+    posterUrl: assetUrl('/videos/lessons/plus-y1-poster.jpg'),
     durationLabel: '0:23',
     prompt: 'Do popular telecom brands like MTN Nigeria avoid market price swings?',
     options: [
@@ -101,8 +103,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'plus',
     title: 'Network Expansion & Capital Spending',
     description: 'Explore why building towers and fiber lines affects short-term cash flow and profits.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y2.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y2-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/plus-y2.mp4'),
+    posterUrl: assetUrl('/videos/lessons/plus-y2-poster.jpg'),
     durationLabel: '0:17',
     prompt: 'How can heavy tower and fiber expansion spending affect a telecom firm in the near term?',
     options: [
@@ -117,8 +119,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'plus',
     title: 'Digital & Mobile Account Safety',
     description: 'Review how protecting your phone number, OTP codes, and passwords secures your accounts.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/plus-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/plus-y3-poster.jpg'),
     durationLabel: '0:21',
     prompt: 'Should you ever share a one-time password (OTP), BVN, or card PIN to complete a task?',
     options: [
@@ -135,8 +137,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'premium',
     title: 'Regional Themes vs. Shareholder Rights',
     description: 'Understand the difference between exploring a regional telecom theme and holding voting shares.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y1.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y1-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/premium-y1.mp4'),
+    posterUrl: assetUrl('/videos/lessons/premium-y1-poster.jpg'),
     durationLabel: '0:21',
     prompt: 'When do shareholder voting rights and legal dividends apply?',
     options: [
@@ -151,8 +153,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'premium',
     title: 'Cross-Border Currencies & Diversification',
     description: 'See how operating across multiple African economies introduces exchange-rate effects.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y2.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y2-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/premium-y2.mp4'),
+    posterUrl: assetUrl('/videos/lessons/premium-y2-poster.jpg'),
     durationLabel: '0:20',
     prompt: 'What extra risk arises when a company earns revenue in several different African currencies?',
     options: [
@@ -167,8 +169,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'premium',
     title: 'Verified Schedules & Settled Balances',
     description: 'Learn how official withdrawal windows differ from unverified estimates or unofficial messages.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/premium-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/premium-y3-poster.jpg'),
     durationLabel: '0:22',
     prompt: 'Which balance can ever qualify under the Tuesday, Thursday, and Friday withdrawal windows?',
     options: [
@@ -185,8 +187,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'growth',
     title: 'Global Tech Volatility & Expectations',
     description: 'Hear why electric vehicle and clean-energy companies swing significantly in global markets.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y1.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y1-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/growth-y1.mp4'),
+    posterUrl: assetUrl('/videos/lessons/growth-y1-poster.jpg'),
     durationLabel: '0:19',
     prompt: 'What does strong performance in a previous year tell you about next year’s return?',
     options: [
@@ -201,8 +203,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'growth',
     title: 'Innovation Budgets & Competition',
     description: 'Understand how research spending, product delays, and rival price cuts affect margins.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y2.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y2-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/growth-y2.mp4'),
+    posterUrl: assetUrl('/videos/lessons/growth-y2-poster.jpg'),
     durationLabel: '0:18',
     prompt: 'What happens to a growth company’s value when rivals cut prices or new launches face delays?',
     options: [
@@ -217,8 +219,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'growth',
     title: 'Foreign-Currency Exposure in Global Themes',
     description: 'See how both share price and Naira/USD exchange rates move local-currency outcomes.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/growth-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/growth-y3-poster.jpg'),
     durationLabel: '0:18',
     prompt: 'If a global stock stays flat in US dollars, can its value in Naira still change?',
     options: [
@@ -235,8 +237,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'elite',
     title: 'Understanding IPO Watch Themes',
     description: 'Learn what an initial public offering is and why watching a theme does not reserve shares.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y1.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y1-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/elite-y1.mp4'),
+    posterUrl: assetUrl('/videos/lessons/elite-y1-poster.jpg'),
     durationLabel: '0:18',
     prompt: 'Does choosing this IPO watch theme automatically reserve or allocate shares to you?',
     options: [
@@ -251,8 +253,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'elite',
     title: 'Mega-Project & Commodity Price Risk',
     description: 'Explore how oil prices, commissioning timelines, and financing affect large industrial ventures.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y2.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y2-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/elite-y2.mp4'),
+    posterUrl: assetUrl('/videos/lessons/elite-y2-poster.jpg'),
     durationLabel: '0:19',
     prompt: 'Which factors drive earnings at large refinery and industrial energy projects?',
     options: [
@@ -267,8 +269,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'elite',
     title: 'Disciplined Disclosures & Governance',
     description: 'Review what written terms, fees, and regulator checks matter before committing capital.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/elite-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/elite-y3-poster.jpg'),
     durationLabel: '0:19',
     prompt: 'What should always come before making any real financial commitment?',
     options: [
@@ -285,8 +287,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'basic',
     title: 'Tracking Daily Habits & Balance Safety',
     description: 'Review how completing verified daily briefings builds discipline while protecting your account.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y1.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y1-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/basic-y1.mp4'),
+    posterUrl: assetUrl('/videos/lessons/basic-y1-poster.jpg'),
     durationLabel: '0:23',
     prompt: 'What protects your Aura member account best when checking daily tasks?',
     options: [
@@ -301,8 +303,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'basic',
     title: 'Understanding Scheduled Withdrawal Days',
     description: 'See how Tuesday, Thursday, and Friday payout windows keep manual reviews orderly.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/basic-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/basic-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/basic-y3-poster.jpg'),
     durationLabel: '0:21',
     prompt: 'On which days of the week (Nigeria time) can you submit a withdrawal application?',
     options: [
@@ -319,8 +321,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'plus',
     title: 'Verifying Your Payout Bank Name',
     description: 'Learn why matching your 10-digit account number and bank name speeds up manual payout approval.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/plus-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/plus-y3-poster.jpg'),
     durationLabel: '0:21',
     prompt: 'Why should your saved profile include your exact bank name, 10-digit account number, and holder name?',
     options: [
@@ -335,8 +337,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'plus',
     title: 'Mutual Referral Spins Explained',
     description: 'Hear how sharing your short referral link unlocks a free prize wheel spin for both members.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y2.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/plus-y2-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/plus-y2.mp4'),
+    posterUrl: assetUrl('/videos/lessons/plus-y2-poster.jpg'),
     durationLabel: '0:17',
     prompt: 'What happens when a friend joins through your referral link and activates an investment line?',
     options: [
@@ -353,8 +355,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'premium',
     title: 'Regional Telecom Risk & Long-Term Thinking',
     description: 'Review how balancing expectations across African markets helps you stay disciplined.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y2.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y2-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/premium-y2.mp4'),
+    posterUrl: assetUrl('/videos/lessons/premium-y2-poster.jpg'),
     durationLabel: '0:20',
     prompt: 'What is the smartest way to treat investment performance updates over time?',
     options: [
@@ -369,8 +371,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'premium',
     title: 'Manual Payout Verification & Safety',
     description: 'Understand how submitted bank requests are verified before payout transfers are released.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/premium-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/premium-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/premium-y3-poster.jpg'),
     durationLabel: '0:22',
     prompt: 'Who is authorized to approve and release a submitted withdrawal request?',
     options: [
@@ -387,8 +389,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'growth',
     title: 'Reading Market News Critically',
     description: 'Learn how headline swings affect global EV stocks and why patience matters.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y1.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y1-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/growth-y1.mp4'),
+    posterUrl: assetUrl('/videos/lessons/growth-y1-poster.jpg'),
     durationLabel: '0:19',
     prompt: 'How should you react to sensational social media claims of risk-free global stock profits?',
     options: [
@@ -403,8 +405,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'growth',
     title: 'Growth Themes & Cash-Equivalent Rewards',
     description: 'Understand how item prizes on the referral prize wheel are valued and settled in cash.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y2.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/growth-y2-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/growth-y2.mp4'),
+    posterUrl: assetUrl('/videos/lessons/growth-y2-poster.jpg'),
     durationLabel: '0:18',
     prompt: 'How are item prizes won on the referral prize wheel delivered to winners?',
     options: [
@@ -421,8 +423,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'elite',
     title: 'Comparing Primary & Secondary Markets',
     description: 'Review how newly listed industrial projects differ from mature public companies.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y1.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y1-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/elite-y1.mp4'),
+    posterUrl: assetUrl('/videos/lessons/elite-y1-poster.jpg'),
     durationLabel: '0:18',
     prompt: 'Which market event brings a private company’s shares to public investors for the first time?',
     options: [
@@ -437,8 +439,8 @@ export const LESSON_BANK: readonly LessonQuizItem[] = [
     planId: 'elite',
     title: 'Governance, Transparency & Payout Records',
     description: 'See how keeping clear withdrawal records helps both members and administrators stay aligned.',
-    videoUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y3.mp4`,
-    posterUrl: `${import.meta.env.BASE_URL}videos/lessons/elite-y3-poster.jpg`,
+    videoUrl: assetUrl('/videos/lessons/elite-y3.mp4'),
+    posterUrl: assetUrl('/videos/lessons/elite-y3-poster.jpg'),
     durationLabel: '0:19',
     prompt: 'Why does Aura limit each member to one withdrawal application per active window?',
     options: [
@@ -645,5 +647,4 @@ export function getDailyTierBatch(params: {
     maxDailyCount: maxDaily,
   };
 }
-
 

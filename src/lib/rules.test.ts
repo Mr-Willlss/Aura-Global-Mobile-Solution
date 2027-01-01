@@ -663,3 +663,37 @@ test('validateSocialTaskSubmission and extractSafeHttpsUrl enforce safe proof va
   assert.equal(extractSafeHttpsUrl('Liked pinned message'), null);
 });
 
+test('runtimeUrls handles root and subpath deployments plus optional external API base URLs', async () => {
+  const { normalizeBasePath, resolveApiUrl, resolveAssetUrl, stripBasePath, withBasePath } =
+    await import('./runtimeUrls');
+
+  assert.equal(normalizeBasePath(''), '/');
+  assert.equal(normalizeBasePath('/'), '/');
+  assert.equal(normalizeBasePath('aura-mobile'), '/aura-mobile/');
+  assert.equal(normalizeBasePath('/aura-mobile/'), '/aura-mobile/');
+
+  assert.equal(resolveAssetUrl('/videos/slot1.mp4', '/'), '/videos/slot1.mp4');
+  assert.equal(resolveAssetUrl('/videos/slot1.mp4', '/aura-mobile/'), '/aura-mobile/videos/slot1.mp4');
+  assert.equal(
+    resolveAssetUrl('https://cdn.example.com/img.png', '/aura-mobile/'),
+    'https://cdn.example.com/img.png',
+  );
+
+  assert.equal(stripBasePath('/aura-mobile/tasks', '/aura-mobile/'), '/tasks');
+  assert.equal(stripBasePath('/aura-mobile', '/aura-mobile/'), '/');
+  assert.equal(stripBasePath('/aura-mobile/', '/aura-mobile/'), '/');
+  assert.equal(stripBasePath('/tasks', '/'), '/tasks');
+
+  assert.equal(withBasePath('/tasks', '/aura-mobile/'), '/aura-mobile/tasks');
+  assert.equal(withBasePath('/', '/aura-mobile/'), '/aura-mobile/');
+  assert.equal(withBasePath('/tasks', '/'), '/tasks');
+
+  assert.equal(resolveApiUrl('/api/paystack/banks', ''), '/api/paystack/banks');
+  assert.equal(
+    resolveApiUrl('/api/paystack/banks', 'https://aura-api.example.com/'),
+    'https://aura-api.example.com/api/paystack/banks',
+  );
+  assert.equal(resolveApiUrl('/api/paystack/banks', 'javascript:alert(1)'), '/api/paystack/banks');
+});
+
+

@@ -24,6 +24,7 @@ import {
   PLAN_DAILY_TASK_REWARD_NGN,
 } from '../lib/rules';
 import type { AppRoute } from '../lib/rules';
+import { getAppOriginWithBase } from '../lib/runtimeUrls';
 import {
   SocialTasksSection,
   TelegramMark,
@@ -163,7 +164,7 @@ export function TasksPage({
   }, [selectedPlanId, userSeed, wat.dateKey, completedMap]);
 
   const shortReferralLink = useMemo(() => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    const origin = getAppOriginWithBase();
     return buildShortReferralLink(origin, userSeed);
   }, [userSeed]);
 

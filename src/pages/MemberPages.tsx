@@ -31,6 +31,7 @@ import {
   WITHDRAWAL_DAYS_LABEL,
 } from '../lib/rules';
 import type { AppRoute } from '../lib/rules';
+import { getAppOriginWithBase } from '../lib/runtimeUrls';
 import { MAX_DAILY_VIDEOS } from '../lib/lessonCurriculum';
 import { PrizeWheel } from '../components/PrizeWheel';
 import { WithdrawalModal } from '../components/WithdrawalModal';
@@ -124,7 +125,7 @@ export function DashboardPage({
     ? AURA_PLANS.find((p) => p.id === displayPlanId) || null
     : null;
   const wat = getNigeriaTimeInfo();
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const origin = getAppOriginWithBase();
   const referralLink = buildShortReferralLink(origin, user.id);
   const alreadyRequestedThisWindow = withdrawalRequests.some(
     (req) => req.windowKey === wat.windowKey,

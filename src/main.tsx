@@ -8,7 +8,8 @@ void testConnection();
 
 if (typeof window !== 'undefined' && 'serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => undefined);
+    const swBase = import.meta.env.BASE_URL || '/';
+    void navigator.serviceWorker.register(`${swBase}sw.js`, { scope: swBase }).catch(() => undefined);
   });
 }
 

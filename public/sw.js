@@ -1,13 +1,17 @@
 // Aura Mobile Solutions Service Worker
 // Caches ONLY static shell assets and fonts. NEVER caches API, payment, or auth requests.
+// Uses registration scope so it works cleanly at both "/" and subpath deployments (e.g. GitHub Pages).
 
-const CACHE_NAME = 'aura-shell-v1';
+const CACHE_NAME = 'aura-shell-v2';
+const SCOPE_URL = new URL(self.registration.scope);
+const BASE_PATH = SCOPE_URL.pathname.endsWith('/') ? SCOPE_URL.pathname : `${SCOPE_URL.pathname}/`;
+const SHELL_ROOT = BASE_PATH;
 const STATIC_ASSETS = [
-  '/',
-  '/manifest.webmanifest',
-  '/pwa-192x192.png',
-  '/pwa-512x512.png',
-  '/apple-touch-icon.png',
+  SHELL_ROOT,
+  `${BASE_PATH}manifest.webmanifest`,
+  `${BASE_PATH}pwa-192x192.png`,
+  `${BASE_PATH}pwa-512x512.png`,
+  `${BASE_PATH}apple-touch-icon.png`,
 ];
 
 function shouldBypassCache(url) {
@@ -17,8 +21,8 @@ function shouldBypassCache(url) {
   const path = url.pathname.toLowerCase();
 
   // Never cache backend APIs, payments, auth, or live database traffic.
-  if (path.startsWith('/api/')) return true;
-  if (path === '/sw.js') return true;
+  if (path.startsWith('/api/') || path.includes('/api/')) return true;
+  if (path.endsWith('/sw.js')) return true;
   if (host.includes('paystack')) return true;
   if (host.includes('firebase')) return true;
   if (host.includes('firestore.googleapis.com')) return true;
@@ -27,7 +31,7 @@ function shouldBypassCache(url) {
   if (host.includes('accounts.google.com')) return true;
 
   // Never cache videos (large byte-range media).
-  if (path.startsWith('/videos/')) return true;
+  if (path.startsWith('/videos/') || path.includes('/videos/')) return true;
 
   return false;
 }
@@ -73,11 +77,11 @@ self.addEventListener('fetch', (event) => {
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();
-            void caches.open(CACHE_NAME).then((cache) => cache.put('/', copy));
+            void caches.open(CACHE_NAME).then((cache) => cache.put(SHELL_ROOT, copy));
           }
           return response;
         })
-        .catch(() => caches.match('/').then((cached) => cached || Response.error())),
+        .catch(() => caches.match(SHELL_ROOT).then((cached) => cached || Response.error())),
     );
     return;
   }

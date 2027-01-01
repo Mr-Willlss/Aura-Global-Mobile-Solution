@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { AlertCircle, CheckCircle2, Loader2, ShieldCheck, X } from 'lucide-react';
 import type { PayoutAccountDetails } from '../lib/authStore';
 import { extractReferralCode } from '../lib/rules';
+import { apiUrl } from '../lib/runtimeUrls';
 
 interface BankOption {
   name: string;
@@ -58,7 +59,7 @@ export function CompleteProfileModal({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    fetch('/api/paystack/banks')
+    fetch(apiUrl('/api/paystack/banks'))
       .then(async (res) => {
         if (!res.ok) return;
         const data = (await res.json()) as { banks?: BankOption[] };
@@ -129,7 +130,9 @@ export function CompleteProfileModal({
 
     setVerifying(true);
     try {
-      const url = `/api/paystack/resolve-account?account_number=${encodeURIComponent(accountNumber)}&bank_code=${encodeURIComponent(selectedBankCode)}`;
+      const url = apiUrl(
+        `/api/paystack/resolve-account?account_number=${encodeURIComponent(accountNumber)}&bank_code=${encodeURIComponent(selectedBankCode)}`,
+      );
       const res = await fetch(url);
       const data = (await res.json()) as {
         verified?: boolean;
