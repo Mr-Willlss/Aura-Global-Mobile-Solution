@@ -26,6 +26,12 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // GitHub Pages does not provide SPA rewrites. Serve the app shell at
+          // nested URLs so refreshing routes such as /tasks does not 404.
+          const indexFile = path.resolve(distDir, 'index.html');
+          if (fs.existsSync(indexFile)) {
+            fs.copyFileSync(indexFile, path.resolve(distDir, '404.html'));
+          }
         },
       },
     ],
